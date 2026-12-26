@@ -45,16 +45,17 @@ jobs:
             $sha512 = [Convert]::ToBase64String([System.Security.Cryptography.SHA512]::Create().ComputeHash($bytes))
             $size = $bytes.Length
             $date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-            @"
-version: $version
-files:
-  - url: $exeName
-    sha512: $sha512
-    size: $size
-path: $exeName
-sha512: $sha512
-releaseDate: '$date'
-"@ | Set-Content -Path "dist/latest.yml" -Encoding UTF8 -NoNewline
+            $yamlLines = @(
+              "version: $version",
+              "files:",
+              "  - url: $exeName",
+              "    sha512: $sha512",
+              "    size: $size",
+              "path: $exeName",
+              "sha512: $sha512",
+              "releaseDate: '$date'"
+            )
+            [System.IO.File]::WriteAllText((Join-Path $PWD "dist/latest.yml"), ($yamlLines -join "`n") + "`n")
           }
 
           Get-ChildItem dist/*.exe, dist/*.blockmap, dist/latest.yml
@@ -68,7 +69,7 @@ releaseDate: '$date'
           $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "v$version" }
           $exePath = "dist/DeutschLehrer-Studio-Setup-$version.exe"
           $blockmapPath = "$exePath.blockmap"
-          $notes = "DeutschLehrer Studio $tag`n`n- Windows Installer (.exe) für Desktop & Startmenü`n- Offline & Online nutzbar (A1–C2)`n- Gemini-KI-Anbindung über eigenen API-Key in den Einstellungen`n- Automatische Online-Updates über GitHub Releases"
+          $notes = "DeutschLehrer Studio $tag`n`n- Windows Installer (.exe) fuer Desktop & Startmenue`n- Offline & Online nutzbar (A1-C2)`n- Gemini-KI-Anbindung ueber eigenen API-Key in den Einstellungen`n- Automatische Online-Updates ueber GitHub Releases"
 
           $exists = $true
           try { gh release view $tag --repo ${{ github.repository }} | Out-Null } catch { $exists = $false }
