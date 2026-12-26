@@ -27,7 +27,55 @@ jobs:
       - name: Smoke-Tests ausführen
         run: npm test
 
-      - name: Windows-EXE (NSIS Installer) bauen und als Release veröffentlichen
+      - name: Windows-EXE (NSIS Installer) bauen
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Artefakte prüfen und latest.yml sicherstellen
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $exeName = "DeutschLehrer-Studio-Setup-$version.exe"
+          $exePath = "dist/$exeName"
+          $blockmapPath = "$exePath.blockmap"
+          if (-not (Test-Path $exePath)) { throw "Fehlende Datei: $exePath" }
+          if (-not (Test-Path $blockmapPath)) { throw "Fehlende Datei: $blockmapPath" }
+
+          if (-not (Test-Path "dist/latest.yml")) {
+            $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $exePath))
+            $sha512 = [Convert]::ToBase64String([System.Security.Cryptography.SHA512]::Create().ComputeHash($bytes))
+            $size = $bytes.Length
+            $date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+            @"
+version: $version
+files:
+  - url: $exeName
+    sha512: $sha512
+    size: $size
+path: $exeName
+sha512: $sha512
+releaseDate: '$date'
+"@ | Set-Content -Path "dist/latest.yml" -Encoding UTF8 -NoNewline
+          }
+
+          Get-ChildItem dist/*.exe, dist/*.blockmap, dist/latest.yml
+
+      - name: GitHub Release erstellen und alle Dateien hochladen
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win nsis --publish always
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "v$version" }
+          $exePath = "dist/DeutschLehrer-Studio-Setup-$version.exe"
+          $blockmapPath = "$exePath.blockmap"
+          $notes = "DeutschLehrer Studio $tag`n`n- Windows Installer (.exe) für Desktop & Startmenü`n- Offline & Online nutzbar (A1–C2)`n- Gemini-KI-Anbindung über eigenen API-Key in den Einstellungen`n- Automatische Online-Updates über GitHub Releases"
+
+          $exists = $true
+          try { gh release view $tag --repo ${{ github.repository }} | Out-Null } catch { $exists = $false }
+          if ($LASTEXITCODE -ne 0) { $exists = $false }
+
+          if (-not $exists) {
+            gh release create $tag --repo ${{ github.repository }} --title "DeutschLehrer Studio $tag" --notes $notes --latest
+          }
+          gh release upload $tag $exePath $blockmapPath "dist/latest.yml" --repo ${{ github.repository }} --clobber
+          gh release view $tag --repo ${{ github.repository }} --json assets --jq '.assets[].name'
