@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: https://generativelanguage.googleapis.com; img-src 'self' data:;">
+  <title>DeutschLehrer Studio — A1 bis C2</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div>
+          <div class="brand-title">DeutschLehrer Studio</div>
+          <div class="brand-sub">A1–C2 · Offline &amp; Online</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-view="home">
+          <span class="nav-icon">⌂</span>
+          <span>Übersicht</span>
+        </button>
+        <button class="nav-item" data-view="curriculum">
+          <span class="nav-icon">☰</span>
+          <span>Unterricht &amp; Wortschatz</span>
+        </button>
+        <button class="nav-item" data-view="exercises">
+          <span class="nav-icon">✎</span>
+          <span>Übungen &amp; Prüfungen</span>
+        </button>
+        <button class="nav-item" data-view="interactive">
+          <span class="nav-icon">◈</span>
+          <span>Interaktive Tools</span>
+        </button>
+        <button class="nav-item" data-view="students">
+          <span class="nav-icon">◎</span>
+          <span>Schüler &amp; Korrektur</span>
+        </button>
+        <button class="nav-item" data-view="marketing">
+          <span class="nav-icon">↗</span>
+          <span>Marketing &amp; Kurse</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙</span>
+          <span>Einstellungen &amp; Update</span>
+        </button>
+        <div class="status-strip">
+          <span class="status-dot" id="conn-dot"></span>
+          <span id="conn-label">Offline bereit</span>
+          <span class="version-pill" id="sidebar-version">v1.0.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Übersicht</h1>
+          <p class="page-subtitle" id="page-subtitle">Dein Arbeitsplatz für Online-Deutschunterricht von A1 bis C2</p>
+        </div>
+        <div class="topbar-right">
+          <div class="level-switcher" id="global-level-switcher" aria-label="Aktives Niveau"></div>
+          <span class="ai-status-badge" id="ai-status-badge">Gemini: nicht verbunden</span>
+        </div>
+      </header>
+
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="data/curriculum.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/exporters.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
